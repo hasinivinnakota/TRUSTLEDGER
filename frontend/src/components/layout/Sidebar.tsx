@@ -57,21 +57,30 @@ export function Sidebar({
   ) {
     unavailableServices.push('Database unavailable')
   }
-  if (healthReady?.dependencies.hindsight?.status !== 'ok') {
+  if (healthReady?.dependencies.hindsight?.status === 'unavailable') {
     unavailableServices.push('Hindsight unavailable')
   }
+  const databaseReady =
+    healthReady?.dependencies.database?.status === 'ok' ||
+    healthReady?.dependencies.postgres?.status === 'ok'
+  const hindsightChecked =
+    healthReady?.dependencies.hindsight?.status === 'ok'
   const serviceStatusLabel =
-    healthReady?.status === 'ready'
-      ? 'Services healthy'
-      : healthReady
-        ? unavailableServices.join(' · ') || 'Services degraded'
-        : 'Service health unavailable'
+    !healthReady
+      ? 'Service health unavailable'
+      : unavailableServices.length > 0
+        ? unavailableServices.join(' · ')
+        : hindsightChecked
+          ? 'Services healthy'
+          : databaseReady
+            ? 'Database ready · Hindsight not checked'
+            : 'Services degraded'
   const statusDotClass =
-    healthReady?.status === 'ready'
-      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]'
-      : healthReady
-        ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
-        : 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.7)]'
+    !healthReady || !databaseReady
+      ? 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.7)]'
+      : healthReady.status === 'ready' && hindsightChecked
+        ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]'
+        : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]'
 
   const sidebarContent = (
     <div className="flex h-full flex-col border-r border-white/10 bg-[#09090c]">

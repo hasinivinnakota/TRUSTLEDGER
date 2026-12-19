@@ -65,7 +65,7 @@ curl -fsS https://ledger.example.com/api/health
 curl -fsS https://ledger.example.com/api/health/ready
 ```
 
-Use your actual hostname in place of `ledger.example.com`. The readiness endpoint checks database connectivity and Hindsight API availability; it does **not** prove that an LLM-backed retain or reflect operation succeeds. Sign in through the browser with the administrator created by the CLI. For a production build, requests use the same-origin `/api` path, so the browser does not need a cross-origin API configuration.
+Use your actual hostname in place of `ledger.example.com`. The readiness endpoint checks database connectivity only; Hindsight is optional and is not probed during readiness, and this check does **not** prove that an LLM-backed retain or reflect operation succeeds. Sign in through the browser with the administrator created by the CLI. For a production build, requests use the same-origin `/api` path, so the browser does not need a cross-origin API configuration.
 
 Confirm the production demo route is disabled:
 

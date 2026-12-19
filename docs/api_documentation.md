@@ -45,7 +45,7 @@ authenticated user and organization context.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/health` | Liveness |
-| GET | `/api/health/ready` | Database and Hindsight readiness; returns 503 if either is unavailable |
+| GET | `/api/health/ready` | PostgreSQL readiness; returns 503 if the database is unavailable. Hindsight is not probed. |
 
 ## Incidents
 

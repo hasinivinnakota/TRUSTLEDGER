@@ -15,14 +15,12 @@ import {
   fetchHealthReady,
   fetchIncidentRelationships,
   fetchIncidents,
-  fetchMemoryStatus,
   readinessFromApiError,
 } from '../../lib/api'
 import type {
   AuthUser,
   HealthReadyResponse,
   IncidentRead,
-  MemoryStatusResponse,
   RelationshipRead,
 } from '../../types/api'
 import InkOrbitFeatures from '../ui/ink-orbit-features'
@@ -99,9 +97,6 @@ export function OverviewView({
   const [incidents, setIncidents] = useState<IncidentRead[] | null>(null)
   const [relationships, setRelationships] = useState<RelationshipRead[]>([])
   const [incidentsError, setIncidentsError] = useState<string | null>(null)
-  const [memoryStatus, setMemoryStatus] = useState<MemoryStatusResponse | null>(
-    null,
-  )
   const [healthReady, setHealthReady] = useState<HealthReadyResponse | null>(
     null,
   )
@@ -126,20 +121,9 @@ export function OverviewView({
     if (!token) {
       setIncidents(null)
       setRelationships([])
-      setMemoryStatus(null)
       setLoading(false)
       return
     }
-
-    setMemoryStatus(null)
-    void fetchMemoryStatus(token)
-      .then(setMemoryStatus)
-      .catch((err: unknown) => {
-        if (err instanceof ApiError && err.status === 401) {
-          onSessionExpired()
-        }
-        setMemoryStatus(null)
-      })
 
     try {
       const loadedIncidents = await fetchIncidents(token, {
@@ -253,13 +237,8 @@ export function OverviewView({
     }
   }, [incidents])
   const hindsightStatusLabel =
-    memoryStatus?.status ??
     healthReady?.dependencies?.hindsight?.status ??
-    (backendReachable === false ? 'offline' : 'unknown')
-  const hindsightVersion =
-    memoryStatus?.api_version ??
-    healthReady?.dependencies?.hindsight?.api_version ??
-    null
+    (backendReachable === false ? 'offline' : 'not checked')
   const databaseStatus =
     healthReady?.dependencies?.database?.status ??
     healthReady?.dependencies?.postgres?.status ??
@@ -376,23 +355,14 @@ export function OverviewView({
             <span
               className={[
                 'inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium uppercase',
-                memoryBadgeClass(hindsightStatusLabel),
+                memoryBadgeClass('not checked'),
               ].join(' ')}
             >
-              {hindsightStatusLabel}
+              Not checked
             </span>
-            {hindsightVersion && (
-              <span className="font-mono text-xs text-slate-400">
-                v{hindsightVersion}
-              </span>
-            )}
           </div>
           <p className="mt-2 text-xs text-slate-500">
-            {memoryStatus
-              ? `Bank status: ${memoryStatus.bank_status}`
-              : backendReachable === false
-                ? 'Backend API unreachable'
-                : 'Readiness check via /api/health/ready'}
+            Hindsight health is not checked during dashboard loading
           </p>
         </div>
       </div>
@@ -578,7 +548,7 @@ export function OverviewView({
                   Hindsight Memory Status
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Live dependency &amp; tenant bank state
+                  Hindsight health is checked when memory features run
                 </p>
               </div>
               <BrainCircuit className="h-4 w-4 text-teal-400" />
@@ -602,17 +572,17 @@ export function OverviewView({
                 <span
                   className={[
                     'inline-flex rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase',
-                    memoryBadgeClass(memoryStatus?.bank_status ?? 'unknown'),
+                    memoryBadgeClass('not checked'),
                   ].join(' ')}
                 >
-                  {memoryStatus?.bank_status ?? (token ? 'unavailable' : 'sign in')}
+                  Not checked
                 </span>
               </div>
 
               <div className="flex items-center justify-between py-3">
                 <span className="text-slate-400">API Version</span>
                 <span className="font-mono text-slate-200">
-                  {hindsightVersion ?? '—'}
+                  —
                 </span>
               </div>
 

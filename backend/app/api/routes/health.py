@@ -1,10 +1,8 @@
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core.exceptions import HindsightUnavailable
 from app.database.connection import engine
-from app.services.hindsight_service import HindsightService
 
 router = APIRouter()
 
@@ -15,7 +13,7 @@ def health() -> dict[str, str]:
 
 
 @router.get("/health/ready", tags=["health"])
-def readiness(request: Request) -> dict[str, object]:
+def readiness() -> dict[str, object]:
     dependencies: dict[str, dict[str, str]] = {}
     database_dependency = (
         "postgres" if engine.dialect.name == "postgresql" else "database"
@@ -27,15 +25,9 @@ def readiness(request: Request) -> dict[str, object]:
     except SQLAlchemyError:
         dependencies[database_dependency] = {"status": "unavailable"}
 
-    try:
-        hindsight: HindsightService = request.app.state.hindsight_service
-        dependencies["hindsight"] = hindsight.check_status()
-    except HindsightUnavailable:
-        dependencies["hindsight"] = {"status": "unavailable"}
+    dependencies["hindsight"] = {"status": "not_checked"}
 
-    ready = all(
-        dependency.get("status") == "ok" for dependency in dependencies.values()
-    )
+    ready = dependencies[database_dependency]["status"] == "ok"
     if not ready:
         raise HTTPException(
             status_code=503,

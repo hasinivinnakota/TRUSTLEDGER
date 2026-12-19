@@ -45,7 +45,7 @@ Add these service variables. The service names in Railway reference expressions 
 | `PORT` | `8000` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` |
 
-Replace `Postgres` and `Hindsight` in the reference expressions if your services have different names. Do not add a public domain to the API service. In Railway's deployment settings, set the API health check path to `/api/health`; this liveness endpoint does not fail merely because Hindsight is still starting. Once deployed, `/api/health/ready` reports the status of both PostgreSQL and Hindsight.
+Replace `Postgres` and `Hindsight` in the reference expressions if your services have different names. Do not add a public domain to the API service. In Railway's deployment settings, set the API health check path to `/api/health`; this liveness endpoint does not fail merely because Hindsight is still starting. `/api/health/ready` checks PostgreSQL only so optional Hindsight health checks cannot block API requests.
 
 ## 4. Create the public frontend service
 
@@ -96,7 +96,7 @@ curl -fsS https://<your-railway-domain>/api/health
 curl -fsS https://<your-railway-domain>/api/health/ready
 ```
 
-The readiness endpoint should report both `postgres` and `hindsight` as `ok`. Confirm production demo login is disabled:
+The readiness endpoint should report `postgres` as `ok` and `hindsight` as `not_checked`. Hindsight is checked when memory features are used. Confirm production demo login is disabled:
 
 ```sh
 curl -i -X POST https://<your-railway-domain>/api/auth/demo
